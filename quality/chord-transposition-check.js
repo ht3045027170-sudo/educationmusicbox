@@ -52,6 +52,13 @@ for (const source of ['ambm','AmBm','AMBM']) {
   assert.equal(H.parse(source,key).map(item=>H.resolve(item,key,'major').name).join(' '),'Am Bm');
 }
 assert.equal(H.splitCompactMinor('album'),null);
+assert.equal(names(T.parseInput('am bm',key,'major','auto').chords),'Am Bm');
+assert.equal(names(T.parseInput('am bm',key,'major','numeric').chords),'Am Bm');
+assert.equal(names(T.parseInput('am bm e7 d/f#',key,'major','absolute').chords),'Am Bm E7 D/F♯');
+assert.equal(names(T.parseInput('cM7 cm7',key,'major','auto').chords),'CM7 Cm7');
+const lowercaseLyrics=T.parseInput('am bm\nI am here [am] waiting',key,'major','auto');
+assert.equal(T.exportText(T.segments(lowercaseLyrics.chart,lowercaseLyrics.chords.map(T.name))),
+  'Am Bm\nI am here [Am] waiting');
 assert.equal(T.parseInput('1564',key,'major','numeric').format,'numeric');
 assert.equal(T.parseInput('和我一起 [AM] 唱',key,'major','auto').chords[0].id,'m');
 assert.equal(T.simplify(T.absolute('Cmaj9'),1,key,'major').id,'maj7');
