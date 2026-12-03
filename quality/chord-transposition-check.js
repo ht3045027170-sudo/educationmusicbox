@@ -57,7 +57,7 @@ for(const from of H.keys) for(const to of H.keys) for(const mode of ['major','mi
 }
 const read=file=>fs.readFileSync(file,'utf8');
 assert.match(read('index.html'),/<section id="menu" class="page center">/);
-assert.match(read('_redirects'),/^\/chord-transposition \/index.html 200$/m);
+assert.match(read('_redirects'),/^\/chord-transposition \/ 200$/m);
 assert.doesNotMatch(read('index.html'),/<script src="(?:auth|offline-first)\.js/);
 assert.doesNotMatch(read('product-entry.js'),/HetianAuth|openLogin|whenReady/);
 const advanced=read('chord-library/page.js');
