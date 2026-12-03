@@ -12,7 +12,7 @@
     return H.readRoot((style === 'sharp' ? sharp : flat)[mod(source.pc+delta)]);
   };
   function absolute(token) {
-    const match = /^([A-G][b#♭♯]{0,2})([^\s]*?)(?:\/([A-G][b#♭♯]{0,2}))?$/.exec(token);
+    const match = /^([A-Ga-g][b#♭♯]{0,2})([^\s]*?)(?:\/([A-Ga-g][b#♭♯]{0,2}))?$/.exec(token);
     if (!match) return null;
     const [,base,suffix,bass] = match;
     const root = H.readRoot(base);
@@ -43,7 +43,7 @@
         const exact = parse(part);
         if (exact) return [exact];
         const compact = format!=='numeric' && H.splitCompactMinor(part);
-        if (compact) return compact.map(chord=>absolute(chord[0].toUpperCase()+chord.slice(1)));
+        if (compact) return compact.map(absolute);
         if (format!=='absolute' && /^[1-7]{2,}$/.test(part)) return [...part].map(parse);
         return [];
       };
