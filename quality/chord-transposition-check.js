@@ -47,6 +47,11 @@ assert.equal(shorthand.format,'absolute');
 assert.equal(names(shorthand.chords),'Am Bm E7 CM7');
 assert.deepEqual(shorthand.chords.map(chord=>chord.id),['m','m','7','maj7']);
 assert.deepEqual(H.parse('AM BM CM7',key).map(item=>item.id),['m','m','maj7']);
+for (const source of ['ambm','AmBm','AMBM']) {
+  assert.equal(names(T.parseInput(source,key,'major','numeric').chords),'Am Bm');
+  assert.equal(H.parse(source,key).map(item=>H.resolve(item,key,'major').name).join(' '),'Am Bm');
+}
+assert.equal(H.splitCompactMinor('album'),null);
 assert.equal(T.parseInput('1564',key,'major','numeric').format,'numeric');
 assert.equal(T.parseInput('和我一起 [AM] 唱',key,'major','auto').chords[0].id,'m');
 assert.equal(T.simplify(T.absolute('Cmaj9'),1,key,'major').id,'maj7');
