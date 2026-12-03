@@ -91,7 +91,7 @@
   }
 
   async function diagnoseCloud() {
-    if (location.protocol === 'file:' || hasWindowsDesktopBridge()) return null;
+    if (!window.HetianAuth?.getUser?.() || location.protocol === 'file:' || hasWindowsDesktopBridge()) return null;
     try {
       const response = await fetch(HEALTH_ENDPOINT, { cache: 'no-store' });
       if (!response.ok) return null;

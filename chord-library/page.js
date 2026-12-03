@@ -4,8 +4,8 @@
   const harmony = window.HetianChordLibrary;
   const app = window.HetianApp;
   if (!app?.chordAudio) return;
-  const { getAudio, stopAllAudio } = app;
-  const { stopChordProgression, stopAudioScope, voice, clickSound } = app.chordAudio;
+  const { getAudio } = app;
+  const { stopChordProgression, stopAudioScope, clickSound } = app.chordAudio;
   const shell = document.querySelector('#chordFinder .chord-shell');
   if (!harmony || !shell) return;
 
@@ -47,7 +47,8 @@
   panel.innerHTML = `
     <header class="cl-heading">
       <h3 tabindex="-1">高级吉他和弦指型库</h3>
-      ${button('close', '返回常用查询')}
+      <button type="button" data-page="chordTranspose">移调与变调夹</button>
+      ${button('close', '钢琴查询')}
     </header>
     <div class="cl-sticky">
       <nav class="cl-tabs" aria-label="和弦学习模式">
@@ -61,6 +62,7 @@
         </fieldset>
       </div>
     </div>
+    <div data-cl="sample-status" class="cl-muted" role="status"></div>
     <div data-cl-view="atlas">
       <div class="cl-options">
         <label>和弦类别<select data-cl="family"><option value="">全部类别</option>${harmony.families.map(([family]) => `<option>${family}</option>`).join('')}</select></label>
@@ -145,7 +147,6 @@
   let activePicture = null, dialogTrigger = null, generation = 0, timer = 0;
   let conversion = null, practice = null, practiceRows = [];
   let preset = 0;
-  let sampledContext = null;
   const conversionChoices = new Map(), practiceChoices = new Map();
   const currentChoices = () => tab === 'convert' ? conversionChoices : practiceChoices;
   function changeChoice(index, change) {
@@ -182,6 +183,8 @@
     return `<svg class="cl-svg${large ? ' cl-big' : ''}" viewBox="0 0 200 182" role="img" aria-label="从六弦到一弦，品位 ${shape.frets.map(fret => fret < 0 ? '静音' : fret).join('、')}">
       <g class="cl-grid-lines">${grid}</g>${barre}<text x="14" y="51">${start}品</text>${notes}</svg>`;
   }
+
+  window.HetianChordDiagram = diagram;
 
   function shapeSummary(shape) {
     const entries = [];
@@ -406,11 +409,16 @@
     stop();
     const current = generation;
     const audio = getAudio();
-    try { if (audio.state !== 'running') await audio.resume(); }
-    catch (_) { return null; }
-    if (current !== generation) return null;
-    if (window.HetianGuitar && sampledContext !== audio) {
-      window.HetianGuitar.prepareSamples(audio).then(() => { sampledContext = audio; }).catch(() => {});
+    const status = get('sample-status');
+    try {
+      const resume = audio.state==='running' ? Promise.resolve() : audio.resume();
+      if (status) status.textContent='正在载入吉他采样…';
+      await Promise.all([resume,window.HetianGuitar.prepareSamples(audio)]);
+      if (current!==generation) return null;
+      if (status) status.textContent='';
+    } catch (_) {
+      if (current===generation && status) status.textContent='吉他采样加载失败，点播放可重试。';
+      return null;
     }
     return { audio, current };
   }
@@ -418,8 +426,7 @@
   function playNotes(sound, notes, time, spacing, duration) {
     notes.forEach((note, i) => {
       const start = time + i * spacing;
-      if (sampledContext === sound.audio) window.HetianGuitar.playSample(sound.audio, note.midi, start, duration, notes.length > 1 ? .37 : .65, note.stringMidi);
-      else voice(note.midi, start, duration, 'guitar', .20, scope);
+      window.HetianGuitar.playSample(sound.audio, note.midi, start, duration, notes.length > 1 ? .37 : .65, note.stringMidi);
     });
   }
   async function preview(notes, spacing) {
@@ -472,9 +479,8 @@
     next();
   }
 
-  function toggle(open) {
-    if (open) stopAllAudio('chord-library');
-    else {
+  function toggle(open, focus = true) {
+    if (!open) {
       stop();
       if (dialog.open) dialog.close();
     }
@@ -484,11 +490,14 @@
     shell.classList.toggle('cl-open', open);
     if (open) {
       show(tab);
-      panel.querySelector('.cl-heading h3').focus();
+      if (focus) panel.querySelector('.cl-heading h3').focus();
     } else access.focus();
   }
 
   access.onclick = () => toggle(true);
+  window.addEventListener('musictoolbox:pagechange',event=>{
+    if (event.detail?.id==='chordFinder') toggle(true,false);
+  });
   panel.addEventListener('submit', event => {
     event.preventDefault();
     if (event.target === get('converter')) parseConversion();

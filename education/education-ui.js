@@ -238,13 +238,7 @@
       ['年龄', profile.age ? `${profile.age} 岁` : '未设置'],
       ['每日训练', `${profile.dailyMinutes || 20} 分钟`]
     ].map(([term, value]) => `<dt>${term}</dt><dd>${value}</dd>`).join('');
-    const license = window.LicenseManager?.getLicense?.() || state.license || {};
-    $('eduUnlockStatus').textContent = window.LicenseManager?.canAccess?.('advanced_level')
-      ? `当前权限：${window.LicenseManager.label()} · 各功能按当前账号权益开放。`
-      : `当前权限：免费版 · 基础工具与游客模式可用；登录后可同步学习数据，教师题库由教师账号管理。`;
-    $('eduRedeemCode').value = '';
-    $('eduRedeemMessage').textContent = '';
-    $('eduRedeemMessage').className = 'settings-message';
+
   }
 
   function openSettings() {
@@ -283,16 +277,7 @@
     showToast('海棠音乐档案与学习数据已清除。');
   }
 
-  async function redeemCode() {
-    const code = $('eduRedeemCode').value.trim();
-    const message = $('eduRedeemMessage');
-    message.className = 'settings-message';
-    const result = await window.LicenseManager?.activateCode?.(code);
-    if (!result?.ok) { message.textContent = result?.error || '兑换失败，请稍后重试。'; message.classList.add('error'); return; }
-    renderDashboard();
-    renderSettings();
-    $('eduRedeemMessage').textContent = '兑换成功，会员权益已绑定当前账号。';
-  }
+
 
   function openOnboarding(edit = false) {
     fillForm(Education.getState());
@@ -340,21 +325,16 @@
   document.addEventListener('click', event => {
     const homeBtn = event.target.closest('[data-education-home]');
     if (!homeBtn) return;
-    // 工具箱返回：回到当前模式的首页（学习首页 / 高考训练首页），不再回退到模式选择页
-    if (App.getCurrentPage() === 'menu' && window.HetianSettings?.getMode?.() === 'gaokao') {
-      window.GaokaoApp?.openDashboard?.();
-      return;
-    }
-    goEducationHome();
+    App.showPage('menu');
   });
 
   $('eduOpenToolbox').addEventListener('click', () => App.showPage('menu'));
   $('eduSwitchGaokao')?.addEventListener('click', () => location.assign('?product=exam'));
   $('eduOpenSettings').addEventListener('click', openSettings);
-  $('eduSettingsBack').addEventListener('click', () => {
-    if (window.HetianSettings?.getMode?.() === 'gaokao' && window.GaokaoApp?.openDashboard) window.GaokaoApp.openDashboard();
-    else goEducationHome();
+  window.addEventListener('musictoolbox:pagechange',event=>{
+    if (event.detail?.id==='eduSettings') renderSettings();
   });
+  $('eduSettingsBack').addEventListener('click', () => App.showPage('menu'));
   $('eduSettingsEditProfile').addEventListener('click', () => openOnboarding(true));
   $('eduSettingsExport').addEventListener('click', () => { Education.exportEducationState(); showToast('学习数据备份已导出。'); });
   $('eduSettingsImport').addEventListener('click', () => $('eduSettingsImportFile').click());
@@ -362,8 +342,6 @@
   $('eduSettingsClearRecords').addEventListener('click', clearLearningRecords);
   $('eduSettingsReset').addEventListener('click', resetHobbyData);
   window.addEventListener('hetian:license-changed', () => { renderDashboard(); });
-  $('eduRedeemButton').addEventListener('click', redeemCode);
-  $('eduRedeemCode').addEventListener('keydown', event => { if (event.key === 'Enter') redeemCode(); });
   $('eduToolboxCardButton').addEventListener('click', () => App.showPage('menu'));
   $('eduEditProfile').addEventListener('click', () => openOnboarding(true));
   const openGuitar = () => window.GuitarAcademy?.open?.();

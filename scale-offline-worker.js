@@ -1,4 +1,4 @@
-const cacheName = 'haitang-guitar-studio-2';
+const cacheName = 'haitang-guitar-studio-3';
 const index = '/index.html';
 const localAsset = /\.(?:js|css|png|json|webmanifest|wav)$/i;
 
@@ -25,7 +25,8 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
-  const shell = request.mode === 'navigate' && ['/',index].includes(url.pathname);
+  const shell = request.mode === 'navigate' && ['/',index,'/toolbox','/toolbox/tuner','/chord-transposition','/chords','/guitar-scales',
+    '/metronome','/piano','/ear-training','/music-theory','/sight-singing','/vocal-pitch','/guitar-theory','/erhu-tuner','/settings'].includes(url.pathname);
   const staticResource = ['script','style','image','manifest'].includes(request.destination) ||
     url.pathname.startsWith('/guitar-samples/');
   if (!shell && !(staticResource && localAsset.test(url.pathname))) return;
