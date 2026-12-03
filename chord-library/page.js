@@ -93,9 +93,10 @@
     <div data-cl-view="convert" hidden>
       <form class="cl-form" data-cl="converter">
         <label>输入格式<select data-cl="format"><option value="auto">自动识别</option><option value="numeric">台湾功能谱</option><option value="roman">罗马数字</option><option value="absolute">实际和弦名</option></select></label>
-        <label class="cl-grow">和弦进行<input data-cl="conversion-input" value="4maj9 – 513 – 3m9 – 6m9 – 2m9 – 57♭9 – 1maj9" spellcheck="false" autocapitalize="off" autocomplete="off"></label>
+        <label class="cl-grow">和弦进行<input data-cl="conversion-input" value="4maj9 – 513 – 3m9 – 6m9 – 2m9 – 57♭9 – 1maj9" placeholder="AM BM E7 或 1564" spellcheck="false" autocapitalize="off" autocomplete="off"></label>
         <button type="submit">转换进行</button>
       </form>
+      <p class="cl-muted">可输入 Am Bm E7、AM BM E7 或 1564。M7 表示大七和弦。</p>
       <p class="cl-muted" data-cl="convert-status" role="status"></p>
       <details class="cl-rules"><summary>数字与罗马数字如何解析</summary><ul>${directions.map(line => `<li>${line}</li>`).join('')}</ul></details>
       <div data-cl="conversion"></div>
@@ -334,7 +335,16 @@
     const status = get('convert-status');
     conversionChoices.clear();
     try {
-      conversion = harmony.parse(get('conversion-input').value, tonic, mode, get('format').value);
+      const source = get('conversion-input').value;
+      const format = get('format');
+      try {
+        conversion = harmony.parse(source, tonic, mode, format.value);
+      } catch (error) {
+        if (format.value !== 'numeric') throw error;
+        try { conversion = harmony.parse(source, tonic, mode, 'absolute'); }
+        catch (_) { throw error; }
+        format.value = 'absolute';
+      }
       status.textContent = `已转换 ${conversion.length} 个和弦 · ${tonic.name}${mode === 'major' ? '大调' : '小调'}`;
     } catch (error) {
       conversion = null;
