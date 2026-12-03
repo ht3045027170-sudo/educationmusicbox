@@ -444,7 +444,8 @@
     if (absolute && inputMode !== 'numeric' && inputMode !== 'roman') {
       const [, letter, shifts, raw] = absolute;
       const root = readRoot(letter + shifts);
-      const id = readSuffix(raw);
+      // Accept a bare uppercase M as the classroom shorthand for minor. M7 etc. still mean major.
+      const id = readSuffix(raw === 'M' ? 'm' : raw);
       if (id !== null) return { ...relativeRoot(tonic, mode, root), id };
     }
     return null;
@@ -453,7 +454,7 @@
   function parse(input, tonic, mode = 'major', inputMode = 'auto') {
     const trimmed = input.trim();
     if (!trimmed) throw Error('请输入和弦进行。');
-    const tokens = trimmed.split(/[\s|—–→-]+/).filter(Boolean);
+    const tokens = trimmed.split(/[\s|｜—–→-]+|[,，、]+(?![^()]*\))/).filter(Boolean);
     const compact = tokens.length === 1 && /^[1-7]{2,}$/.test(tokens[0]) &&
       !readToken(tokens[0], tonic, mode, inputMode);
     const source = compact && ['auto', 'numeric'].includes(inputMode) ? [...tokens[0]] : tokens;

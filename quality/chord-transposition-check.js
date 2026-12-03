@@ -42,6 +42,13 @@ const lyrics=convert('主歌：\n| D | A | Bm | G |\nD is a letter.\n[D]歌词�
 assert.equal(T.exportText(T.segments(lyrics.chart,lyrics.chords.map(T.name))),
   '主歌：\n| B | F♯ | G♯m | E |\nD is a letter.\n[B]歌词和 A 是文字\n副歌：\n\n| E |');
 const key=H.readRoot('C');
+const shorthand=T.parseInput('AM，BM E7｜CM7',key,'major','numeric');
+assert.equal(shorthand.format,'absolute');
+assert.equal(names(shorthand.chords),'Am Bm E7 CM7');
+assert.deepEqual(shorthand.chords.map(chord=>chord.id),['m','m','7','maj7']);
+assert.deepEqual(H.parse('AM BM CM7',key).map(item=>item.id),['m','m','maj7']);
+assert.equal(T.parseInput('1564',key,'major','numeric').format,'numeric');
+assert.equal(T.parseInput('和我一起 [AM] 唱',key,'major','auto').chords[0].id,'m');
 assert.equal(T.simplify(T.absolute('Cmaj9'),1,key,'major').id,'maj7');
 assert.equal(T.simplify(T.absolute('Cmaj9'),2,key,'major').id,'');
 for(const symbol of ['D9','Cm9/E♭','Bdim7','Dm7♭5','G7(#9)','Gsus4']) {

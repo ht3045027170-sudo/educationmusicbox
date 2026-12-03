@@ -30,7 +30,7 @@
     <label class="ct-check"><input type="checkbox" data-ct="student" ${config.student?'checked':''}> 学生模式</label></header>
     <div class="ct-layout"><form class="ct-input" data-ct="form">
       <label>原曲和弦谱<textarea name="source" rows="7" maxlength="12000" spellcheck="false">${escape(config.source)}</textarea></label>
-      <p class="ct-note">和弦可独占一行。歌词行用 [D] 标记和弦，小节线和原有换行会保留。</p>
+      <p class="ct-note">可直接输入 Am Bm E7、AM BM E7 或 1564。M7 表示大七。歌词行内用 [D] 标记和弦。</p>
       <div class="ct-fields">
         ${selector('format','输入格式',[['auto','自动／带歌词'],['absolute','和弦名'],['numeric','功能谱']])}
         ${selector('from','原曲调性',keys.map(key=>[key,key]))}${selector('to','目标调性',keys.map(key=>[key,key]))}
@@ -57,7 +57,9 @@
     get('reduce-choice').hidden=!reduce;
     get('reduce-note').hidden=!reduce;
     try {
-      const {chart,chords}=T.parseChart(config.source,from,config.mode,config.format);
+      const {chart,chords,format}=T.parseInput(config.source,from,config.mode,config.format);
+      config.format=format;
+      get('form').elements.format.value=format;
       const harmonic=chords.map(chord=>T.transpose(chord,from,to,config.mode));
       const actual=config.style==='key'?harmonic:chords.map(chord=>T.transpose(chord,from,to,config.mode,config.style));
       const arranged=reduce?actual.map(chord=>T.simplify(chord,+config.reduce,to,config.mode)):actual;

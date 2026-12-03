@@ -18,7 +18,7 @@
     const root = H.readRoot(base);
     try {
       const [item] = H.parse(base+suffix,root,'major','absolute');
-      return {root,id:item.id,suffix,bass:bass?H.readRoot(bass):null};
+      return {root,id:item.id,suffix:suffix==='M'?'m':suffix,bass:bass?H.readRoot(bass):null};
     } catch (_) { return null; }
   }
   function functional(token, key, mode) {
@@ -32,19 +32,19 @@
       return {root:chord.root,id:chord.id,suffix:H.suffixLabel(chord.id),bass:low};
     } catch (_) { return null; }
   }
-  const delimiters = /([\s|—–→-]+)/;
+  const delimiters = /([\s|｜—–→-]+|[,，、]+(?![^()]*\)))/;
   function parseChart(source, key, mode, format = 'auto') {
     const parse = token => (format!=='numeric'&&absolute(token)) || (format!=='absolute'&&functional(token,key,mode));
     const lines = source.split('\n');
     const chart = lines.map((line, row) => {
-      const parts = line.split(delimiters).filter(Boolean);
+      const parts = line.split(delimiters);
       const parsePart = part => {
         const exact = parse(part);
         if (exact) return [exact];
         if (format!=='absolute' && /^[1-7]{2,}$/.test(part)) return [...part].map(parse);
         return [];
       };
-      const plain = parts.length && parts.every(part=>delimiters.test(part)||parsePart(part).length);
+      const plain = parts.some((part,i)=>i%2===0&&part) && parts.every((part,i)=>i%2||!part||parsePart(part).length);
       // Keep prose untouched. Inline chord notation is explicitly bracketed.
       if (!plain && format==='auto') {
         return line.split(/(\[[^\]\n]+\])/).filter(Boolean).map(part=>{
@@ -52,8 +52,8 @@
           return chord ? ['[',chord,']'] : [part];
         }).flat();
       }
-      return parts.flatMap(part => {
-        if (delimiters.test(part)) return [part];
+      return parts.flatMap((part,i) => {
+        if (i%2 || !part) return [part];
         const chords = parsePart(part);
         if (!chords.length) throw Error(`第 ${row+1} 行无法识别「${part}」。有歌词时请选自动识别，并把行内和弦写成 [D]。`);
         return chords.flatMap((chord,i)=>i?[' ',chord]:[chord]);
@@ -63,6 +63,16 @@
     if (!chords.length) throw Error('没有识别到和弦。请输入和弦行、数字级数，或用 [D] 标记歌词中的和弦。');
     if (chords.length>300) throw Error('每次最多转换 300 个和弦。');
     return {chart,chords};
+  }
+  function parseInput(source, key, mode, format) {
+    try { return {...parseChart(source,key,mode,format),format}; }
+    catch (error) {
+      if (format === 'numeric') {
+        try { return {...parseChart(source,key,mode,'absolute'),format:'absolute'}; }
+        catch (_) {}
+      }
+      throw error;
+    }
   }
   const spelling = (root, from, to, mode, style) => {
     const item = H.parse(root.name,from,mode,'absolute')[0];
@@ -96,5 +106,5 @@
   }
   const exportText = chart => chart.map(line=>line.join('')).join('\n');
   const shift = (a,b) => mod(b.pc-a.pc+6)-6;
-  return {mod,pitch,absolute,parseChart,transpose,name,numeral,simplify,segments,exportText,shift};
+  return {mod,pitch,absolute,parseChart,parseInput,transpose,name,numeral,simplify,segments,exportText,shift};
 });
