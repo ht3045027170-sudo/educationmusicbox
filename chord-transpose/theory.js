@@ -17,8 +17,9 @@
     const [,base,suffix,bass] = match;
     const root = H.readRoot(base);
     try {
-      const [item] = H.parse(base+suffix,root,'major','absolute');
-      return {root,id:item.id,suffix:suffix==='M'?'m':suffix,bass:bass?H.readRoot(bass):null};
+      const items = H.parse(base+suffix,root,'major','absolute');
+      if (items.length!==1) return null;
+      return {root,id:items[0].id,suffix:suffix==='M'?'m':suffix,bass:bass?H.readRoot(bass):null};
     } catch (_) { return null; }
   }
   function functional(token, key, mode) {
@@ -41,6 +42,8 @@
       const parsePart = part => {
         const exact = parse(part);
         if (exact) return [exact];
+        const compact = format!=='numeric' && H.splitCompactMinor(part);
+        if (compact) return compact.map(chord=>absolute(chord[0].toUpperCase()+chord.slice(1)));
         if (format!=='absolute' && /^[1-7]{2,}$/.test(part)) return [...part].map(parse);
         return [];
       };

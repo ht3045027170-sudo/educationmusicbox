@@ -451,13 +451,20 @@
     return null;
   }
 
+  function splitCompactMinor(token) {
+    const minorSymbol = /[A-G][#b♯♭]{0,2}m/gi;
+    const parts = token.match(minorSymbol);
+    return parts?.length > 1 && parts.join('') === token ? parts : null;
+  }
+
   function parse(input, tonic, mode = 'major', inputMode = 'auto') {
     const trimmed = input.trim();
     if (!trimmed) throw Error('请输入和弦进行。');
     const tokens = trimmed.split(/[\s|｜—–→-]+|[,，、]+(?![^()]*\))/).filter(Boolean);
     const compact = tokens.length === 1 && /^[1-7]{2,}$/.test(tokens[0]) &&
       !readToken(tokens[0], tonic, mode, inputMode);
-    const source = compact && ['auto', 'numeric'].includes(inputMode) ? [...tokens[0]] : tokens;
+    const source = compact && ['auto', 'numeric'].includes(inputMode) ? [...tokens[0]] :
+      tokens.flatMap(token=>['auto','absolute'].includes(inputMode) ? splitCompactMinor(token) || token : token);
     if (!source.length || source.length > 32) throw Error('每次请输入 1–32 个和弦。');
     return source.map((token, index) => {
       const item = readToken(token, tonic, mode, inputMode);
@@ -506,5 +513,5 @@
   }
 
   return { tuning, keys, families, types, voicings, validate, semitones, readRoot, spell,
-    suffixLabel, parse, resolve, presets, connection };
+    suffixLabel, splitCompactMinor, parse, resolve, presets, connection };
 });

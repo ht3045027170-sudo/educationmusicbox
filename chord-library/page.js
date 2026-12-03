@@ -96,7 +96,7 @@
         <label class="cl-grow">和弦进行<input data-cl="conversion-input" value="4maj9 – 513 – 3m9 – 6m9 – 2m9 – 57♭9 – 1maj9" placeholder="AM BM E7 或 1564" spellcheck="false" autocapitalize="off" autocomplete="off"></label>
         <button type="submit">转换进行</button>
       </form>
-      <p class="cl-muted">可输入 Am Bm E7、AM BM E7 或 1564。M7 表示大七和弦。</p>
+      <p class="cl-muted">可输入 Am Bm E7、ambm 或 1564。M7 表示大七和弦。</p>
       <p class="cl-muted" data-cl="convert-status" role="status"></p>
       <details class="cl-rules"><summary>数字与罗马数字如何解析</summary><ul>${directions.map(line => `<li>${line}</li>`).join('')}</ul></details>
       <div data-cl="conversion"></div>
