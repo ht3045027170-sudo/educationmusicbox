@@ -7,6 +7,10 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
  return{ok:true,json:async()=>({ok:true,result:{notes:[]}})};
  }};
  vm.createContext(scope);vm.runInContext(fs.readFileSync('sight-singing/omr-provider.js','utf8'),scope);
+ const guest=await scope.window.HetianOMR.diagnose();
+ assert.equal(guest.provider,'html-manual-review');
+ assert.equal(calls.filter(c=>c.url==='/api/omr/health').length,0);
+ scope.window.HetianAuth={getUser:()=>({id:42})};
  await scope.window.HetianOMR.recognize({imageDataUrl:'test'},'cloud-homr');
  assert.equal(calls.at(-1).options.headers['x-csrf-token'],'token');
  const prior=calls.filter(c=>c.url==='/api/omr/recognize').length;

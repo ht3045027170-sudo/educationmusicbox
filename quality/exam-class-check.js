@@ -6,7 +6,7 @@ const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const checks = [
   ['学生班级入口', read('index.html').includes('id="gkOpenStudentClass"')],
   ['乐理分区入口', read('index.html').includes('id="gkTheoryLanding"') && read('index.html').includes('id="gkTheoryIntro"')],
-  ['学生与教师权限分流', read('product-entry.js').includes('.gk-student-entry')],
+  ['公共入口与班级页面隔离', !read('product-entry.js').includes('HetianAuth') && !read('product-entry.js').includes('gkTeacherCenter')],
   ['班级消息按账号判断左右', read('functions/api/learning/[system]/classes/[classId]/messages.js').includes('is_mine: Number(row.sender_id) === Number(user.id)')],
   ['切换账号后刷新聊天令牌', read('homework.js').includes("window.addEventListener('hetian:auth-changed'") && read('homework.js').includes("csrfToken = ''" )],
   ['消息发送失败后可以重试', read('homework.js').includes('button.disabled = false')],
